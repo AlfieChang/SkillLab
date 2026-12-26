@@ -1,68 +1,158 @@
-"""Validate an exact staged Git tree. Does not read the working copy for file contents."""
+"""Verify a fixed Git tree. Reads file contents from Git, never from a mixed checkout."""
 import argparse
+import io
 import json
+from pathlib import Path
 import re
 import subprocess
-from pathlib import Path
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = frozenset("""
-.gitignore .gitattributes AGENTS.md CHANGELOG.md README.md CONTRIBUTING.md SECURITY.md
-.github/pull_request_template.md .github/ISSUE_TEMPLATE/bug_report.md .github/ISSUE_TEMPLATE/feature_request.md
-inventory.py policy.py assess.py experiments.py probes.py lab.py dashboard.html sources.json
-tests/test_core.py tests/test_lab.py tests/test_probes.py tests/test_portable.py
-examples/answers.json examples/candidates.json examples/menu.json examples/picks.json examples/suite.json
-tools/check_repo.py docs/agent-workflow.md docs/preview.png
+.gitattributes
+.github/ISSUE_TEMPLATE/bug_report.md
+.github/ISSUE_TEMPLATE/feature_request.md
+.github/pull_request_template.md
+.gitignore
+AGENTS.md
+CHANGELOG.md
+CONTRIBUTING.md
+README.md
+SECURITY.md
+assess.py
+dashboard.html
+docs/agent-workflow.md
+docs/preview.png
+examples/answers.json
+examples/candidates.json
+examples/menu.json
+examples/picks.json
+examples/suite.json
+experiments.py
+inventory.py
+lab.py
+policy.py
+probes.py
+sources.json
+tests/test_core.py
+tests/test_lab.py
+tests/test_portable.py
+tests/test_probes.py
+tools/check_repo.py
+tools/test_check_repo.py
 """.split())
-IGNORED = ['local/host.json','local/settings.json','local/state/latest.json','work/probe.txt',
-           'outputs/demo.html','outputs/SkillLab.html','state/reviews.json','data/host.json',
-           'experiments/new/answers.json','.env','cases/sample.json','private/notes.md','backup.zip']
+IGNORED = [
+    "local/host.json",
+    "local/settings.json",
+    "local/state/latest.json",
+    "work/probe.txt",
+    "outputs/demo.html",
+    "outputs/SkillLab.html",
+    "state/reviews.json",
+    "data/host.json",
+    "experiments/new/answers.json",
+    "cases/sample.json",
+    "private/notes.md",
+    "backup.zip",
+    ".env",
+    "scratch.py",
+    "data/dump.json"
+]
 RULES = {
-    "local path": r'(?i)(?:[a-z]:[\\/]+(?:users|documents and settings|workbuddy|codex)[\\/]|/(?:users|home)/[\w.-]+/)',
+    "local user path": r'(?i)(?:[a-z]:[\\/]+(?:users|documents and settings|workbuddy|codex)[\\/]|/(?:users|home)/[\w.-]+/)',
     "key material": r'-----BEGIN (?:[A-Z0-9]+ )?PRIVATE KEY-----|(?:github_pat_|gh[pousr]_|sk-)[a-zA-Z0-9_-]{16,}',
     "credential URL": r'(?i)https?://[^/\s:@]+:[^/\s@]+@',
-    "embedded secret": r'(?i)(?:token|api[_-]?key|secret|password)\s*[:=]\s*["\x27]?[a-z0-9_\-]{20,}',
-    "private network": r'(?<!\d)(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?!\d)'
+    "literal secret": r'(?i)["\x27]?(?:token|api[_-]?key|secret|password|access_token|refresh_token|client_secret)["\x27]?\s*[:=]\s*["\x27]?[a-z0-9_\-]{20,}',
+    "private network": r'(?<!\d)(?:192\.168|10\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?!\d)',
 }
 
-def git(*args):
-    return subprocess.check_output(["git",*args],cwd=ROOT,stderr=subprocess.DEVNULL)
 
-def check_file(name,mode,data):
-    if name not in ALLOWED or mode!='100644':
-        return ['unexpected path, link or mode']
-    if len(data)>650_000:return ['too large']
-    if name=='docs/preview.png':
-        return [] if data.startswith(bytes.fromhex("89504e470d0a1a0a")) and data.endswith(bytes.fromhex("49454e44ae426082")) else ['invalid preview']
+def git(root, *args, payload=None):
+    return subprocess.check_output(["git", *args], cwd=root, input=payload, stderr=subprocess.DEVNULL)
+
+
+def check_file(name, mode, data):
+    if name not in ALLOWED or mode != "100644":
+        return ["unexpected path or file mode"]
+    if len(data) > 650_000:
+        return ["too large"]
+    if name == "docs/preview.png":
+        valid = data.startswith(bytes.fromhex("89504e470d0a1a0a")) and data.endswith(bytes.fromhex("49454e44ae426082"))
+        return [] if valid else ["invalid preview"]
     try:
-        text=data.decode('utf8')
-        if name.endswith('.json'):json.loads(text)
-        if name.endswith('.py'):compile(text,name,'exec')
-    except (ValueError,SyntaxError,UnicodeError):return ['invalid source']
-    errors=[k for k,v in RULES.items() if re.search(v,text)]
-    if '\0' in text:errors.append('binary')
-    return errors
+        text = data.decode("utf-8-sig")
+        if name.endswith(".json"):
+            json.loads(text)
+        if name.endswith(".py"):
+            compile(text, name, "exec")
+    except (ValueError, SyntaxError, UnicodeError):
+        return ["invalid source"]
+    found = [k for k, v in RULES.items() if re.search(v, text)]
+    if "\0" in text:
+        found.append("binary")
+    return found
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument('--head',action='store_true',help='check HEAD instead of index')
-    head=parser.parse_args().head
-    tree='HEAD' if head else git('write-tree').decode().strip()
-    errors=[];seen=set()
-    for line in git('ls-tree','-rz',tree).split(b'\0'):
-        if not line:continue
-        meta,raw=line.split(b'\t',1)
-        name=raw.decode('utf8')
-        mode,kind,oid=meta.decode().split()
-        if kind!='blob' or name not in ALLOWED:
-            errors.append('file outside release set');continue
-        seen.add(name)
-        problems=check_file(name,mode,git('cat-file','blob',oid))
-        errors.extend(name+' / '+x for x in problems)
-    if seen!=ALLOWED:errors.append('incomplete tree: '+', '.join(sorted(ALLOWED-seen)))
-    for test in IGNORED:
-        result=subprocess.run(['git','check-ignore','--no-index','-q','--',test],cwd=ROOT)
-        if result.returncode!=0:errors.append('missing ignore rule: '+test)
-    if errors:raise SystemExit('\n'.join(errors))
-    print('PASS',len(seen),'files',git('rev-parse',tree+'^{tree}').decode().strip())
-if __name__=='__main__':main()
+
+def verify_ignore(content, names, denied):
+    # A working-copy edit or a global ignore rule must not mask a staged mistake.
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        git(root, "init", "-q", "--template=")
+        (root / ".gitignore").write_bytes(content)
+        exclude = root / ".git" / "empty"
+        exclude.touch()
+        paths = sorted(set(names) | set(denied))
+        res = subprocess.run(
+            ["git", "-c", "core.excludesFile="+exclude.as_posix(), "check-ignore",
+             "--no-index", "-z", "--stdin"], cwd=root, capture_output=True,
+            input=("\0".join(paths)+"\0").encode(),
+        )
+        if res.returncode not in (0, 1):
+            raise ValueError("Cannot evaluate ignore rules")
+        actual = set(res.stdout.decode().split("\0")) - {""}
+        if actual != set(denied):
+            raise ValueError("Incorrect public/private boundary: " + ", ".join(sorted(set(denied) ^ actual)))
+
+
+def verify_tree(root, ref, names=ALLOWED, denied=IGNORED):
+    if ref not in ("index", "HEAD"):
+        raise ValueError("Expected index or HEAD")
+    tree = git(root, "write-tree") if ref == "index" else git(root, "rev-parse", "HEAD^{tree}")
+    tree = tree.decode().strip()
+    objects = []
+    for entry in git(root, "ls-tree", "-rz", "-l", tree).split(b"\0"):
+        if not entry:
+            continue
+        meta, raw = entry.split(b"\t", 1)
+        name = raw.decode()
+        mode, kind, oid, size = meta.decode().split()
+        if kind != "blob" or name not in names or mode != "100644" or int(size) > 650_000:
+            raise ValueError("Unexpected file, link, executable, size or submodule")
+        objects.append((name, mode, oid))
+    seen = {n for n, _, _ in objects}
+    if seen != set(names):
+        raise ValueError("Missing paths: " + ", ".join(sorted(set(names) - seen)))
+    request = "".join(oid+"\n" for _, _, oid in objects).encode()
+    stream = io.BytesIO(git(root, "cat-file", "--batch", payload=request))
+    errors = []
+    for name, mode, oid in objects:
+        key, kind, length = stream.readline().decode().split()
+        data = stream.read(int(length))
+        if key != oid or kind != "blob" or len(data) != int(length) or stream.read(1) != b"\n":
+            raise ValueError("Object read failed")
+        errors.extend(name + " / " + item for item in check_file(name, mode, data))
+        if name == ".gitignore":
+            verify_ignore(data, names, denied)
+    if errors:
+        raise ValueError("\n".join(errors))
+    return tree
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--head", action="store_true", help="check HEAD instead of the staging area")
+    args = parser.parse_args()
+    try:
+        print("PASS", len(ALLOWED), "files", verify_tree(ROOT, "HEAD" if args.head else "index"))
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        raise SystemExit("Release check failed: " + str(exc))

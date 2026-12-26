@@ -7,3 +7,6 @@
 3. 选择需要的文件暂存。引入源码路径时同步修改 .gitignore 和 tools/check_repo.py 的允许清单，解释原因。
 4. 核对暂存文件及文本，运行 `git diff --cached --check` 和 `python -B -X utf8 tools/check_repo.py`。不要绕过敏感文件保护。
 5. 用仓库模板提交改动说明、实际测试、已知限制和撤销方法。
+
+
+另运行 python -B -X utf8 tools/test_check_repo.py -v，验证暂存区、异常路径与隐私边界。

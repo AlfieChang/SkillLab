@@ -30,3 +30,18 @@
 - OpenAI 的 [gh-address-comments](https://github.com/openai/skills/blob/main/skills/.curated/gh-address-comments/SKILL.md) 和 [gh-fix-ci](https://github.com/openai/skills/blob/main/skills/.curated/gh-fix-ci/SKILL.md) 分别处理评审与失败检查。
 - [GitHub Agentic Workflows](https://github.github.com/gh-aw/introduction/overview/) 将读取与有限写操作分开。这里只采纳权限分离的思路。
 - [Release Please](https://github.com/googleapis/release-please) 把版本说明交给发布 PR 审核，当前使用人工维护的变更记录。
+
+
+## 本仓库的验证与回退
+
+只用合成数据验证发布版，不操作宿主或真实技能。复核意见不构成安装、停用、删除、外发或跨设备同步授权。
+
+~~~sh
+python -B -X utf8 -m unittest discover -s tests -v
+python -B -X utf8 tools/test_check_repo.py -v
+python -B -X utf8 tools/check_repo.py --head
+~~~
+
+用 python -B -X utf8 lab.py demo 验证合成页面。用临时位置和虚构名称验证空白安装。不要用真实清单截图做示例。
+
+回退代码前另存本地设置和状态副本，确认旧版支持这些数据格式。先演练 demo 再决定是否切回。版本基线无法恢复技能代码，需使用独立备份。

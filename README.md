@@ -102,3 +102,15 @@ python -B -X utf8 tools/check_repo.py --head
 第二条在 Git 克隆里检查提交树。源码包不带 Git 元数据时只运行第一条。了解 [协作流程](docs/agent-workflow.md)、[贡献说明](CONTRIBUTING.md)、[版本记录](CHANGELOG.md)。社区参考在 [sources.json](sources.json)，包括 Skillshare、Vercel Skills、Agent Skills 评测和 SkillsBench。
 
 本项目没有捆绑第三方技能、真实工作区和个人运行记录。仓库尚未指定开源许可证，公开可读不代表已授予重用或再分发许可。
+
+
+## 参与维护
+
+[Agent 协作规范](AGENTS.md) · [Git 工作流](docs/agent-workflow.md) · [贡献说明](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [安全与隐私](SECURITY.md)
+
+本地发布前按路径核对暂存区和敏感数据边界。以下命令仅检查代码仓库，不部署服务或变更远程设置。
+
+~~~sh
+python -B -X utf8 tools/test_check_repo.py -v
+python -B -X utf8 tools/check_repo.py --head
+~~~
