@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SkillLab · 技能管理与评测</title>
+<style>
+:root{--paper:#f5f6f8;--ink:#172840;--sub:#53657c;--light:#708095;--edge:#dce2e9;--teal:#006e62;--sky:#285ebe;--warn:#98500b;--rose:#aa3949;--mono:Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 'Segoe UI','Microsoft YaHei UI','PingFang SC',sans-serif}button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button{padding:0;border:none;background:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7eafff;outline-offset:2px}a,.link{color:var(--sky);text-decoration:none;font-weight:600}a:hover,.link:hover{text-decoration:underline}h1,h2,h3,p{margin:0}h1{font-size:29px;letter-spacing:-.5px;line-height:1.4}h2{font-size:19px;line-height:1.45}h3{font-size:16px}p+p{margin-top:7px}small,.muted{font-size:13px;color:var(--sub)}.mono,code{font:13px/1.55 var(--mono);overflow-wrap:anywhere}code{background:#eff3f8;padding:2px 4px}.shell{width:min(1220px,93vw);margin:auto}.top{background:white;border-bottom:1px solid var(--edge)}.row,.brand,.nav,.inline,.wrap{display:flex;align-items:center;gap:12px}.row{justify-content:space-between}.wrap,.inline{flex-wrap:wrap}.brand{font-family:'Segoe UI',sans-serif;font-weight:760;font-size:21px;letter-spacing:-.55px;white-space:nowrap}.brand svg{width:34px}.top .row{padding:19px 0;flex-wrap:wrap}.nav{gap:25px;overflow:auto;scrollbar-width:thin}.nav button{padding:9px 1px 13px;color:var(--sub);border-bottom:3px solid transparent;white-space:nowrap;font-weight:600}.nav button.active{color:var(--teal);border-color:var(--teal)}.nav button:hover{color:var(--ink)}.lead{margin:32px 0 22px;align-items:flex-end;flex-wrap:wrap}.lead p{color:var(--sub);font-size:14px;margin-top:7px}.btn,select,input,textarea{background:white;border:1px solid #c9d3df;border-radius:8px;padding:8px 13px;font-size:14px;min-height:39px;max-width:100%}.btn{font-weight:600}.btn:hover{border-color:var(--sky);color:var(--sky)}.btn.primary{color:white;background:var(--teal);border-color:var(--teal)}.btn.primary:hover{background:#09574d}.btn:disabled{opacity:.43;pointer-events:none}input[type=search]{flex:1;min-width:185px}.panel,.stat{background:white;border:1px solid var(--edge);border-radius:14px;min-width:0;overflow-wrap:anywhere}.panel{padding:22px 24px}.grid{display:grid;gap:16px;margin-bottom:18px;align-items:stretch}.four{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1.15fr 1fr}.stat{padding:18px 20px;display:flex;flex-direction:column;text-align:left;gap:4px}.stat strong{font:650 36px/1.2 'Segoe UI',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-1.5px}.stat span:first-child{font-size:14px;font-weight:600;color:var(--sub)}.stat span:last-child{color:var(--sub);font-size:13px}.teal{color:var(--teal)}.blue{color:var(--sky)}.warn{color:var(--warn)}.rose{color:var(--rose)}button.stat:hover,button.entry:hover{border-color:#6a9e99;box-shadow:0 3px 9px #132e5210}.tag{display:inline-block;line-height:1.4;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:600;background:#edf1f6;color:#506178;margin:2px 4px 2px 0;vertical-align:middle;max-width:100%;overflow-wrap:anywhere}.tag.teal{background:#dff5ed;color:var(--teal)}.tag.blue{background:#eaf0ff;color:var(--sky)}.tag.warn{background:#fff1db;color:var(--warn)}.tag.rose{background:#ffe9ed;color:var(--rose)}.section{margin-bottom:18px}.head{margin-bottom:16px;gap:8px;flex-wrap:wrap}.list>*+*{border-top:1px solid #e6ebf0}.line{padding:13px 0;display:flex;align-items:flex-start;gap:12px;justify-content:space-between}.line:last-child{padding-bottom:0}.line>div:first-child{flex:1;min-width:0}.line>small{max-width:40%;text-align:right}.line small{display:block;margin-top:3px}.line .link{white-space:nowrap;margin:2px 0;font-size:14px}.strip{display:flex;gap:3px;height:14px;border-radius:5px;overflow:hidden;margin:12px 0 16px}.strip span{height:100%;min-width:1px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}.fact{display:flex;justify-content:space-between;gap:18px;font-size:14px;margin:8px 0}.fact b{font-family:var(--mono)}.callout{padding:13px 16px;border-radius:9px;background:#e9f4f2;color:#175e55;font-size:14px;line-height:1.65;margin:13px 0}.callout.caution{background:#fff3de;color:#804300}.fine{color:var(--sub);font-size:14px}.entry{display:block;color:inherit;text-align:left;position:relative;width:100%;border:1px solid var(--edge);background:white;border-radius:12px;overflow-wrap:anywhere;padding:19px 21px}.entry h3{font-size:17px;margin:8px 0}.entry p{font-size:14px;color:var(--sub)}.entry .extra{border-top:1px solid #e4e9ee;margin:14px 0 0;padding:12px 0 0}.entry .id{color:var(--light);font-family:var(--mono);font-size:13px}.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.tl{margin:0 -6px}.trow{display:grid;grid-template-columns:1.45fr 2.25fr 1.25fr .85fr;gap:16px;align-items:center;width:100%;padding:13px 8px;text-align:left;line-height:1.5;overflow-wrap:anywhere}.trow small{display:block;margin-top:5px}.tl button.trow:hover{background:#f2f7fb}.labels{color:var(--sub);font-size:13px;font-weight:600;background:#f4f6fa;border-radius:6px}.pager{border-top:1px solid var(--edge);padding-top:16px;flex-wrap:wrap}.empty{text-align:center;padding:34px 6px;color:var(--sub)}.mini{font-size:12px}.clip{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.right{text-align:right}.count{font:600 18px/1 var(--mono)}.topline{font:600 12px/1.4 var(--mono);letter-spacing:1px;color:var(--teal);margin-bottom:8px}
+dialog{border:none;background:white;border-radius:16px;color:inherit;width:min(700px,95vw);max-height:92vh;padding:0;overflow:auto;overflow-wrap:anywhere;box-shadow:0 20px 100px #17284036}dialog::backdrop{background:#10203066}.dialoghead{background:white;position:sticky;top:0;padding:17px 24px;border-bottom:1px solid var(--edge);z-index:1}.dialogbody{padding:20px 24px}.dialogbody section+section{margin-top:18px}.dialogbody h3{margin-bottom:5px}.close{width:34px;height:34px;flex-shrink:0;border-radius:50%;font-size:23px;line-height:1;background:#eff2f6}.review{background:#f5f7fa;padding:16px;border-radius:10px}.review input{width:100%;margin:8px 0}.review label{font-size:14px;font-weight:600}details{border-top:1px solid var(--edge);padding:12px 0}summary{font-weight:600;cursor:pointer}details p{margin-top:6px}.answer{background:#f5f7fb;padding:12px 14px;border-radius:8px;font:15px/1.45 'Segoe UI',sans-serif}.answer b{color:#345281}.q{background:#f7f8f9;padding:10px 12px;margin:10px 0;font-size:14px}.tabs2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs2 .chosen{background:#213651;color:white;border-color:#213651}.slot{margin:8px 0;font-weight:600}.foot{margin:30px auto 34px;border-top:1px solid var(--edge);padding-top:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--sub)}.progress{height:7px;background:#edf0f6;border-radius:8px;overflow:hidden;margin:5px 0 18px}.progress div{height:100%;background:#269381}.mini-line{font-size:14px;padding:8px 0}.sep{width:1px;height:18px;background:var(--edge)}.truncate{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:915px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.nav{gap:19px}.shell{width:94vw}.panel{padding:17px}.trow{gap:10px;grid-template-columns:1.4fr 1.9fr 1.15fr .9fr}}
+@media(max-width:690px){.two{grid-template-columns:1fr}.shell{width:92vw}.top .row{padding:12px 0;gap:6px}.brand{font-size:19px}.brand svg{width:29px}.nav{gap:17px;font-size:14px}.nav button{padding-bottom:9px}h1{font-size:24px}.lead{margin-top:20px;margin-bottom:15px}.panel{padding:15px}.grid{gap:10px;margin-bottom:12px}.stat{padding:13px 12px}.stat strong{font-size:30px}.stat span:first-child,.stat span:last-child{font-size:12px}.stat span:first-child{font-weight:700}.trow{display:flex;flex-wrap:wrap;padding:14px 6px;gap:6px}.trow>div:first-child,.trow>div:nth-child(2){width:100%}.trow>div:last-child{margin-left:auto}.labels{display:none}.dialogbody,.dialoghead{padding:15px}.tools{gap:6px}input[type=search]{min-width:100%}.line{gap:7px}.line>small{max-width:39%}.entry{padding:15px}.top .btn{font-size:12px;padding:7px;min-height:30px}.hidem{display:none}.foot{font-size:11px}.row.head h2{font-size:17px}select{max-width:100%;font-size:13px;padding:8px 6px}.tools select{flex:auto}.inline{gap:7px}.section{margin-bottom:12px}}
+@media(max-width:620px){.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;padding-bottom:6px}.nav button{padding:6px 2px;border-radius:6px;border:0}.nav button.active{background:#e8f4f1}.stat span:last-child{line-height:1.45}}
+.lead>div,.head>*,.entry .row>*,.answer,.trow>*,.line>*{min-width:0;overflow-wrap:anywhere}.entry .row{flex-wrap:wrap}.answer p,.q{white-space:pre-wrap}.foot{overflow-wrap:anywhere}.demo{font-weight:650;background:#ffe8bd;color:#733e00;text-align:center;padding:8px 14px;font-size:14px}.dialoghead h2{min-width:0}.line .link{white-space:normal}.strip:empty{display:none}
+</style></head>
+<body>
+<header class="top"><div class="demo" id="demo" hidden>模拟数据　·　仅演示页面交互，不代表本机安装状态或实际评测结果</div><div class="shell">
+<div class="row"><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#162f47"/><path d="M7 10h20M7 17h20M7 24h20" stroke="#ecfaf7" stroke-width="2.2" stroke-linecap="round"/><path d="M12 7v6M22 14v6M15 21v6" stroke="#42e0c2" stroke-width="4.6" stroke-linecap="round"/></svg> SkillLab <span class="sep hidem"></span><small class="hidem">技能管理与评测</small></div><div class="inline"><span id="local" class="muted hidem"></span><button class="btn" data-act="drafts" id="revcount">复核单</button></div></div>
+<nav class="nav" id="nav" aria-label="功能区"></nav></div></header>
+<main id="main" class="shell"></main>
+<footer class="shell foot"><span>SkillLab　·　离线快照　·　文件不会自动上传或同步</span><span id="fdate"></span></footer>
+<dialog id="dialog" aria-labelledby="dialogtitle"><div class="row dialoghead"><h2 id="dialogtitle"></h2><button class="close" aria-label="关闭" data-act="close">×</button></div><div id="body" class="dialogbody"></div></dialog>
+<script>
+/* ==== ENGINE START ==== */
+function matchRows(items,q,agent,group,kind){
+ const key=q.trim().toLowerCase()
+ return items.filter(r=>(!key||[r.id,r.name,r.use,r.avoid,r.group,r.repo||'',typeof r.source==='string'?r.source:JSON.stringify(r.source||{}),...Object.keys(r.signals)].join(' ').toLowerCase().includes(key))&&(!agent||r.agent===agent)&&(!group||r.group===group)&&(!kind||(kind==='visible'&&r.state==='可见')||(kind==='disk'&&r.state==='仅在盘')||(kind==='risk'&&r.watch)||(kind==='warning'&&r.warnings.length)||(kind==='tested'&&r.test==='pass')||(kind==='untested'&&!r.test)||(kind==='changed'&&r.changed)||(kind==='twin'&&r.twin)))
+}
+function tally(data){
+ const a=data.items
+ return {visible:a.filter(x=>x.state==='可见').length,wb:a.filter(x=>x.agent==='WorkBuddy').length,warnings:a.filter(x=>x.warnings.length).length,risk:a.filter(x=>x.watch).length,pass:data.probes.results.filter(x=>x.current!==false&&x.status==='pass').length,twins:data.cross.filter(x=>!x.same).length}
+}
+function safe(x){return String(x??'').replace(/[&<>"']/g,y=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[y]))}
+/* ==== ENGINE END ==== */
+const data=[/*PAYLOAD*/][0]||{};
+for(const key of ['items','queue','changes','cross','gaps','testHistory','refs','policy','history','experiments']) if(!Array.isArray(data[key]))data[key]=[]
+data.probes??={};data.probes.results??=[]
+data.info??={};data.info.notices??=[];data.info.cache??={}
+data.reviews=Object.assign(Object.create(null),data.reviews)
+for(const item of data.items){
+ item.sha??='';item.signals??={};item.warnings??=[];item.exclusions??={}
+}
+const storageKey='skilllab-public-review-1:'+(data.demo?'demo':'local')+':'+(data.key||'')
+const empty=msg=>'<p class="fine">'+safe(msg)+'</p>'
+function sourceText(source){
+ if(!source)return ''
+ if(typeof source==='string')return source
+ if(Array.isArray(source))return source.map(sourceText).filter(Boolean).join(' · ')
+ return Object.entries(source).filter(([,v])=>['string','number'].includes(typeof v)).map(([k,v])=>k+' '+v).join(' · ')
+}
+const $=id=>document.getElementById(id), e=safe, N=tally(data), idx=new Map(), diffNames=new Set(data.changes.map(c=>c.id)), twins=new Set(data.cross.filter(x=>!x.same).map(x=>x.name))
+data.items.forEach(r=>{r.id=String(r.id);idx.set(r.id,r);r.changed=diffNames.has(r.id);r.twin=twins.has(r.name)})
+data.queue.forEach(c=>{c.id=String(c.id);idx.set('候选/'+c.id,c)})
+const sections={home:'概览',all:'技能台账',check:'评测室',change:'变化与重叠',queue:'候选清单',guide:'使用与来源'}
+let tab='home',Q='',agent='',group='',kind='',page=0,ct='probe',stage='',drafts=Object.create(null),storeOK=true
+try{const saved=JSON.parse(localStorage.getItem(storageKey)||'{}');for(const v of Object.values(saved))if(v&&v.sha&&idx.has(v.id)&&v.sha===idx.get(v.id).sha)drafts[v.id]=v}catch{storeOK=false}
+function tag(s,c=''){return '<span class="tag '+c+'">'+e(s)+'</span>'}
+function act(a,s,v='',c='link'){return '<button class="'+c+'" data-act="'+a+'" data-val="'+e(v)+'">'+e(s)+'</button>'}
+
+function label(r){return tag(r.agent,r.agent==='Codex'?'teal':'blue')+tag(r.scope)}
+function lead(t,sub,extra=''){return '<div class="row lead"><div><h1>'+e(t)+'</h1><p>'+e(sub)+'</p></div>'+extra+'</div>'}
+function card(title,n,tip,go,c=''){return '<button class="stat" data-act="go" data-val="'+go+'"><span>'+e(title)+'</span><strong class="'+c+'">'+e(n)+'</strong><span>'+e(tip)+'</span></button>'}
+function box(title,content,link=''){return '<section class="panel section"><div class="row head"><h2>'+e(title)+'</h2>'+link+'</div>'+content+'</section>'}
+function line(t,desc,side=''){return '<div class="line"><div><b>'+e(t)+'</b><small>'+e(desc)+'</small></div>'+side+'</div>'}
+function date(s){return s&&Number.isFinite(Date.parse(s))?new Date(s).toLocaleString('zh-CN',{hour12:false}):'未记录'}
+const statusNames={pass:'小样通过',fail:'小样失败',skip:'已跳过',stale:'需重测'}
+function status(s){return tag(Object.hasOwn(statusNames,s)?statusNames[s]:'无脚本小样',s==='pass'?'teal':s==='fail'?'rose':s?'warn':'')}
+function home(){
+ const all=data.items.filter(x=>x.state==='可见'),counts=Object.create(null)
+ all.forEach(x=>counts[x.group]=(counts[x.group]||0)+1)
+ const colors=['#06776a','#315fba','#d18a39','#7963ac','#358bba','#bd6877','#779a53','#94a2b7']
+ let groups=Object.entries(counts).sort((a,b)=>b[1]-a[1])
+ if(groups.length>8)groups=groups.slice(0,7).concat([['其余分类',groups.slice(7).reduce((t,x)=>t+x[1],0)]])
+ const dist=!all.length?empty(data.host?'快照中暂无可见入口。':'尚未导入会话清单，暂时无法统计可见入口。'):'<div class="strip">'+groups.map(([k,v],i)=>'<span style="flex:'+v+';background:'+colors[i]+'"></span>').join('')+'</div>'+groups.map(([k,v],i)=>'<div class="fact"><span><i class="dot" style="background:'+colors[i]+'"></i>'+e(k)+'</span><b>'+v+'</b></div>').join('')
+ return lead('技能总览','Codex 会话清单与本机目录分别核对。以下数字只覆盖本次盘点范围。',act('go','浏览台账 →','all','btn primary'))+
+ (!data.items.length?'<div class="callout">尚无技能记录。请按使用说明选择本机技能目录，生成盘点快照后重新打开此页。 '+act('go','查看使用说明','guide')+'</div>':'')+
+ (!data.host&&data.items.length?'<div class="callout caution">未提供会话清单。仅凭目录记录无法确认宿主可见性。</div>':'')+
+ (data.info.notices.length?'<div class="callout caution">'+e(data.info.notices.join(' / '))+'</div>':'')+
+ '<div class="grid four">'+card('Codex 快照可见',data.host?N.visible:'—',data.host?'采集时可选，未必会调用':'未提供会话清单','visible','teal')+card('WorkBuddy 在盘',N.wb,'尚未核实宿主启用状态','wb','blue')+card('跨端同名有差异',N.twins,'共 '+data.cross.length+' 组同名入口','change','warn')+card('脚本小样通过',data.probes.results.length?N.pass:'—','本轮登记 '+data.probes.results.length+' 项小样','check','teal')+'</div>'+
+ '<div class="grid split">'+box('优先复核','<div class="list">'+
+ line('依赖提醒',data.gaps.length?'有 '+data.gaps.length+' 项依赖需要核对。':'未登记依赖提醒。',act('go','看依赖','change'))+
+ line('目录和名称',N.warnings+' 条有重名、缺描述或来源映射问题。',act('go','核对','warning'))+
+ line('权限线索',N.risk+' 条有待核实的权限说明，需结合原文件判断。',act('go','查看','risk'))+
+ line('版本对照',data.changes.length+' 条相对基线有变化。'+(data.baseline?'基线日期 '+date(data.baseline):'尚未设置基线'),act('go','对比','change'))+'</div>')+
+ box('Codex 用途分布',dist,data.host?tag('共 '+N.visible+' 个入口','teal'):'')+'</div>'+
+ box('选技与对照记录','<div class="list">'+
+ line('选技题',data.selection?data.selection.hit+' / '+data.selection.n+' 命中，仅反映给定目录下的作答。':'尚未登记选技结果。',act('eval','查看选技','menu'))+
+ line('同题对照',data.ab?data.ab.title+' · A 通过 '+data.ab.A+' 题，B 通过 '+data.ab.B+' 题。':'尚未登记对照样本。',act('eval','查看对照','ab'))+
+ line('候选 · '+data.queue.length+' 条','复核单只记录意见，导出不会修改本机配置。',act('go','浏览候选','queue'))+'</div>')
+}
+function select(id,choices,val,label){return '<select id="'+id+'" aria-label="'+label+'">'+choices.map(([v,n])=>'<option value="'+e(v)+'" '+(val===v?'selected':'')+'>'+e(n)+'</option>').join('')+'</select>'}
+function mark(id){return drafts[id]?tag('草稿 · '+drafts[id].decision,'blue'):data.reviews[id]?tag(data.reviews[id].decision,'teal'):''}
+function catalog(){
+ const groups=[...new Set(data.items.map(r=>r.group))].sort()
+ return lead('技能台账','按名称、用途、来源或权限线索搜索。点开条目可查使用条件和版本指纹。')+
+ '<div class="panel"><div class="tools"><input type="search" aria-label="搜索技能" placeholder="搜索技能、用途或仓库" id="query" value="'+e(Q)+'">'+
+ select('ag',[['','全部宿主'],['Codex','Codex'],['WorkBuddy','WorkBuddy']],agent,'宿主')+select('cat',[['','全部用途'],...groups.map(g=>[g,g])],group,'用途')+
+ select('kind',[['','全部记录'],['visible','会话可见'],['disk','仅在盘'],['risk','重点权限线索'],['warning','目录待核'],['twin','同名差异'],['tested','小样已通过'],['untested','无脚本小样'],['changed','版本有变化']],kind,'筛选')+act('reset','重置','','btn')+'</div><div id="table"></div></div>'
+}
+function table(){
+ const filtered=matchRows(data.items,Q,agent,group,kind),len=filtered.length,limit=12,pg=Math.max(1,Math.ceil(len/limit))
+ page=Math.min(Math.max(0,page),pg-1)
+ $('table').innerHTML='<div class="row head"><small>匹配 '+len+' / '+data.items.length+' 条</small>'+act('export','导出筛选摘要')+'</div>'+
+ '<div class="tl list"><div class="trow labels"><div>名称 / 所在位置</div><div>何时使用</div><div>证据</div><div>状态</div></div>'+
+ filtered.slice(page*limit,(page+1)*limit).map(r=>'<button class="trow" data-act="detail" data-val="'+e(r.id)+'"><div><b>'+e(r.name)+'</b><small>'+label(r)+'</small></div><div class="fine"><span class="clip">'+e(r.use)+'</span>'+mark(r.id)+'</div><div>'+tag(r.group)+status(r.test)+(r.twin?tag('两端不同','warn'):'')+(r.watch?tag('查权限','warn'):'')+'</div><div>'+tag(r.state,r.state==='可见'?'teal':'')+(r.warnings.length?tag('待核','rose'):'')+'<small class="mono">'+e(r.sha.slice(0,9))+'</small></div></button>').join('')+
+ (len?'':'<div class="empty">'+(data.items.length?'没有匹配项，试试清空筛选条件。':'尚未盘点技能目录。')+'</div>')+'</div><div class="row pager"><small>第 '+(page+1)+' / '+pg+' 页</small><div class="inline"><button class="btn" data-act="prev" '+(!page?'disabled':'')+'>上一页</button><button class="btn" data-act="next" '+(page+1===pg?'disabled':'')+'>下一页</button></div></div>'
+}
+function detail(id){
+ const r=idx.get(id)
+ if(!r)return
+ const rec=data.probes.results.find(x=>x.id===id||(x.id===r.name&&r.agent==='Codex')),twin=data.cross.find(x=>x.a===id||x.b===id)
+ const warnings=r.warnings.map(t=>tag(t,'rose')).join('')
+ const sig=Object.entries(r.signals).map(([x,y])=>tag(x+' · '+[].concat(y).join('/'),'warn')).join('')||'未命中已定义词表'
+ const p='<p>'+label(r)+tag(r.group)+tag(r.state)+tag(r.rule)+warnings+'</p>'+
+ '<section><h3>适用场景</h3><p>'+e(r.use)+'</p></section><section><h3>边界与分工</h3><p>'+e(r.avoid)+'</p>'+(r.auto?tag('声明仅供显式调用','warn'):'')+(r.note?'<small>'+e(r.note)+'</small>':'')+'</section>'+
+ '<section><h3>来源与版本</h3><p class="mono">'+e(r.id)+'</p><p>'+e(r.version?'元数据版本 '+r.version:'未提取声明版本')+e(r.pin?'　·　登记来源 '+r.pin:'')+e(r.license?'　·　'+r.license:'')+'</p>'+'<small>'+e(sourceText(r.source)||r.repo||'未登记来源')+'</small>'+
+ '<p class="mono">SHA-256　'+e(r.sha||'未知')+'</p><small>'+e(r.count??"—")+' 份文本和脚本　·　'+(r.size==null?"—":Math.round(r.size/1024))+' KB　'+e(Object.entries(r.exclusions).map(([k,n])=>k+' '+n).join('，'))+'</small></section>'+
+ '<section><h3>权限复核线索</h3><div>'+sig+'</div><small>说明样例及限制语也会命中。不能证明实际授予了权限，未命中也不能判为安全。</small></section>'+
+ '<section><h3>验证范围</h3>'+status(r.test)+' '+e(rec?rec.detail+' · '+rec.ms+' ms · '+date(rec.date):'本轮没有该入口的固定脚本测试。')+(data.ab&&[r.name,r.id].includes(data.ab.skill)?act('eval','查看同题对照','ab'):'')+'</section>'+
+ (twin?'<section>'+act('detail','查看另一端 · '+(twin.same?'指纹相同':'指纹不同'),twin.a===id?twin.b:twin.a)+'</section>':'')
+ show(r.name,p+editor(id))
+}
+function assessment(){
+ const pr=data.probes,s=data.selection,b=data.ab
+ let out=lead('评测室','脚本是否能跑、模型会选什么、结果有没有改善，各用一套证据。')+
+ '<div class="tabs2">'+[['probe','脚本小样'],['menu','选技题'],['ab','同题对照']].map(([k,n])=>act('eval',n,k,'btn '+(k===ct?'chosen':''))).join('')+'</div>'
+ if(ct==='probe')return out+box('脚本小样'+(pr.results.length?' · '+N.pass+' / '+pr.results.length+' 通过':''),'<p class="fine">'+e(sourceText(pr.source)||'仅反映对应版本和测试输入的执行结果。')+'</p><div class="list">'+(pr.results.map(t=>line(t.id,[t.check,t.detail,sourceText(t.source)].filter(Boolean).join(' · '),'<small>'+status(t.current===false?'stale':t.status)+'<br>'+e(t.ms==null?'耗时未知':t.ms+' ms')+'　'+e(date(t.date||pr.date))+'</small>')).join('')||'<div class="empty">尚无小样结果。</div>')+'</div>')+
+ box('历史批次','<div class="list">'+(data.testHistory.map(x=>line(date(x.date),x.results.map(t=>t.id+' · '+(statusNames[t.status]||'未知')).join('　'),'<small>'+(x.results.length&&x.results.every(c=>Number.isFinite(c.ms))?x.results.reduce((a,c)=>a+c.ms,0)+' ms':'耗时未知')+'</small>')).join('')||'暂未运行')+'</div><div class="callout">历史通过只适用于原版本和对应样例。跳过、失败或版本变化均不计入当前通过数。</div>')
+ if(ct==='menu'&&!s)return out+box('选技题',empty('尚无选技记录。记录题面、可接受入口和独立作答后再查看。'))
+ if(ct==='ab'&&!b)return out+box('同题对照',empty('尚无同题对照。先固定题目和评判标准，再分别记录两组答案。'))
+ if(ct==='menu')return out+box('看题选入口 · '+s.hit+' / '+s.n+' 命中','<p class="fine">'+e(sourceText(s.source))+' '+e(date(s.date))+'</p><div class="callout '+(s.current?'':'caution')+'">'+(s.current?'目录名与出题时一致。':'目录名已变化，旧样本需重测。')+' 这是给定目录的单轮选技模拟，未观测宿主自动加载。名称一致也可能有描述变动。</div><div class="wrap">'+tag('正例命中 '+s.tp,'teal')+tag('正确拒选 '+s.tn,'teal')+tag('误选 '+s.fp,s.fp?'rose':'')+tag('漏选 '+s.fn,s.fn?'rose':'')+'</div><div class="list">'+s.cases.map(c=>line(c.id+'　'+c.prompt,'可接受入口　'+[].concat(c.want||[]).map(k=>k==='-'?'无需专项技能':k).join(' / '),'<small>'+tag(c.ok?'命中':'偏离',c.ok?'teal':'rose')+'<br>'+e(c.answer==='-'?'不选':c.answer)+'</small>')).join('')+'</div>')
+ return out+box(b.title,tag(b.current?'技能版本与试验一致':'版本变化，需重测',b.current?'teal':'warn')+'<p class="fine">'+e(sourceText(b.source))+'</p>'+
+ '<div class="callout">'+e('初评通过数　A '+(b.rawA??'—')+' / '+b.n+'，B '+(b.rawB??'—')+' / '+b.n+'。复核后持平 '+(b.tied??'—')+' 题，B 提升 '+(b.better??'—')+' 题，退步 '+(b.worse??'—')+' 题。')+'</div><p class="fine">结果只适用于登记的题目和判据，未采集的指标不计为零。</p>')+
+ b.cases.map((c,i)=>box('样例 '+(c.id??i+1),'<div class="q">'+e(c.prompt)+'</div><div class="grid two">'+['A','B'].map(k=>'<div class="answer"><b>'+k+'</b>　'+tag('原判'+(c[k].ok?'通过':'未过'),c[k].ok?'teal':'rose')+tag('复核'+(c[k].final?'通过':'未过'),c[k].final?'blue':'rose')+'<p>'+e(c[k].text)+'</p></div>').join('')+'</div>'+(c.note?'<p class="callout caution">'+e(c.note)+'</p>':'')+'<details><summary>查看事先约定的检查项</summary><small>各组至少一项匹配<br>'+(c.must||[]).map(v=>e([].concat(v).join(' / '))).join('<br>')+'<br>回避用词　'+e((c.avoid||[]).join('、'))+'</small></details>')).join('')
+}
+function changes(){
+ const by=Object.fromEntries(data.items.map(x=>[x.id,x]))
+ return lead('变化与重叠','区分同名、同版本与用途相似。保留各宿主独立设置，绝不自动同步。')+
+ box('相对基线 · '+data.changes.length+' 条变化','<small>基线 '+date(data.baseline)+'　/　盘点 '+date(data.date)+'</small>'+
+ (data.changes.length?'<div class="list">'+data.changes.map(c=>line(c.name,c.id+' · '+(c.before||'—')+' → '+(c.after||'—'),'<small>'+e(c.types.join('、'))+'</small>')).join('')+'</div>':'<div class="callout">'+(data.baseline?'相对留存基线未发现差异。':'暂无比较基线。')+'</div>')+
+ '<details><summary>本次快照完整编号</summary><code>'+e(data.key)+'</code></details>')+
+ box('依赖提醒',data.gaps.map(g=>line(g.name,g.why,'<small>Codex '+e(g.codex)+'<br>WorkBuddy '+e(g.buddy)+'</small>')).join('')||empty('暂无依赖提醒。'))+
+ box('同名入口 · '+N.twins+' 组有差异','<p class="fine">按名称忽略大小写进行一对一匹配。指纹相同仅代表选定文本与脚本一致。点击摘要可看两端详情。</p><div class="list">'+(data.cross.length?'':empty('尚无同名配对。'))+[...data.cross].sort((a,b)=>a.same-b.same).map(t=>line(t.name,t.same?'检查范围内一致':'差异待核，保留原版','<small>'+act('detail','Codex '+(by[t.a]?.sha?.slice(0,7)||'—'),t.a)+'<br>'+act('detail','WB '+(by[t.b]?.sha?.slice(0,7)||'—'),t.b)+'</small>')).join('')+'</div>')+
+ box('用途交叉时的分工','<div class="list">'+(data.policy.length?'':empty('暂无分工记录。'))+data.policy.map(p=>line(p[0]+'　·　'+p[2],p[1]+' '+p[3])).join('')+'</div>')
+}
+function queue(){
+ const cs=data.queue.filter(c=>!stage||c.action===stage)
+ return lead('候选清单',data.demo?'以下候选为模拟数据，用于练习筛选和复核。':'共 '+data.queue.length+' 条本地候选。建议和最终决定分开记录。')+
+ '<div class="tabs2">'+['',...new Set(data.queue.map(c=>c.action).filter(Boolean))].map(k=>act('stage',k||'全部',k,'btn '+(stage===k?'chosen':''))).join('')+'</div>'+
+ (!cs.length?box('暂无候选',empty('录入候选的用途、试验方法和来源后，可在这里进行复核。')):'')+'<div class="grid two">'+cs.map(c=>'<button class="entry" data-act="candidate" data-val="'+e(c.id)+'"><div class="row"><span class="id">'+e(c.id)+' / '+e(sourceText(c.source)||c.repo)+'</span><span>'+tag(c.priority+' · '+c.action,c.priority==='S'?'teal':'')+'</span></div><h3>'+e(c.name)+'</h3><p>'+e(c.gain)+'</p><p class="extra">'+e(c.overlap)+'</p><div class="row wrap" style="margin-top:14px"><small>'+mark('候选/'+c.id)+'</small><span class="link">验收方法与复核 →</span></div></button>').join('')+'</div>'
+}
+function candidate(id){
+ const c=idx.get('候选/'+id)
+ show(c.name,tag('建议 · '+c.action,'blue')+tag(c.priority+' 级')+'　'+e(sourceText(c.source)||c.repo||'未登记来源')+[['新增价值',c.gain],['现有分工',c.overlap],['边界与限制',c.boundary],['建议怎么验',c.trial]].map(([title,v])=>'<section><h3>'+title+'</h3><p>'+e(v)+'</p></section>').join('')+editor('候选/'+c.id))
+}
+function guide(){
+ return lead('使用与来源','本机数据和评测可在项目内更新。当前单文件可以离线查询，不能启动脚本或修改宿主。')+
+ box('日常怎么用','<div class="list">'+
+ line('01　查技能','按宿主、用途和状态筛选。'+(data.host?'会话清单采集于 '+date(data.host)+'。':'暂未导入会话清单。')+'盘点文件和获取会话清单应分开核对。')+
+ line('02　看证据','选技题验证模型辨认能力，小样只验证特定脚本，A/B 用同题比较实际输出。缺少证据时保持未知。')+
+ line('03　记处理意见','打开技能或候选卡，选择建议并写理由，保存在当前浏览器。用右上角的复核单导出后，可在本地程序先预览再登记。文件变动后需重新核对。')+
+ line('04　更新与回退','依据项目说明重新生成快照，保留基线与版本清单。更新技能前另存原件，清单自身不能恢复源码。')+'</div>')+
+ box('记录范围与局限','<div class="list">'+
+ line('范围',data.items.length+' 条按宿主和位置登记。缓存单列统计。'+Object.entries(data.info.cache).map(([k,v])=>k+' '+v+' 份').join('，'))+
+ line('指纹','指纹只涵盖扫描范围内的文件，具体范围见技能详情。相同指纹不能证明运行环境或实际效果相同。')+
+ line('隐私','离线快照可能包含本机技能名、来源、指纹和评测内容。对外分享时请使用模拟数据，并检查导出文件。复核意见请勿填写个人信息。')+
+ line('新版本','只记录本机相对基线的变动，不自动查新或更新。复杂前置元数据只做保守解析，不支持的表述应回看原文。')+'</div>')+
+ box('资料来源','<div class="list">'+(data.refs.map(r=>line(r.title||r[0],r.note||r[2],'<small class="mono">'+e(r.url||r[1])+'</small>')).join('')||empty('暂无参考资料。'))+'</div>')
+}
+function show(t,html){$('dialogtitle').textContent=t;$('body').innerHTML=html;if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0}
+function editor(id){
+ const r=idx.get(id),d=drafts[id]||data.reviews[id]||{}
+ if(!r.sha)return '<p class="callout caution">指纹缺失，暂不接受复核登记。</p>'
+ return '<section class="review"><div class="row head"><h3>记录建议</h3>'+tag('只记意见，不执行')+'</div>'+select('decision',['待评估','先试验','建议保留','限定场景','建议暂缓','建议退役'].map(v=>[v,v]),d.decision||'待评估','建议')+'<input id="reason" aria-label="复核理由" maxlength="160" value="'+e(d.reason)+'" placeholder="一句话说明理由，勿填个人或敏感信息"><div class="inline">'+act('save','存为草稿',id,'btn primary')+act('drafts','查看复核单','','btn')+'</div><small id="notice" role="status">'+(storeOK?'请在更新页面前导出草稿。':'浏览器存储受限，关闭前请导出。')+'</small></section>'
+}
+function count(){ $('revcount').textContent='复核单 '+Object.keys(drafts).length }
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(drafts))}catch{storeOK=false}count()}
+function draftPanel(){
+ const a=Object.values(drafts)
+ show('复核单','<p class="fine">'+(data.demo?'模拟数据 · ':'')+'草稿仅限当前页面或浏览器。导出 JSON 供程序验证，不会写入技能配置。</p><div class="list">'+
+ a.map(x=>line(idx.get(x.id).name+'　·　'+x.decision,x.reason,act('remove','移除草稿',x.id))).join('')+'</div>'+
+ (a.length?'<p style="margin:18px 0">'+act('out','导出复核单','','btn primary')+'</p>':'<p class="empty">暂无草稿。请先打开一条技能或候选记录。</p>')+
+ '<h3>已登记的复核历史</h3>'+(data.history.map(r=>line(r.id,r.decision+' · '+r.reason,tag(r.expired?'版本已变':date(r.date)))).join('')||'<small>尚未导入任何决定。</small>'))
+}
+function download(filename,obj){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2).replace(/</g,'\\u003c')],{type:'application/json;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+function render(){
+ $('nav').innerHTML=Object.entries(sections).map(([k,s])=>act('go',s,k,k===tab?'active':'')).join('')
+ $('main').innerHTML=({home,all:catalog,check:assessment,change:changes,queue,guide})[tab]()
+ if(tab==='all')table()
+ if(tab==='check'){
+  const blocks=data.experiments.map(x=>line(x.title+' · '+x.skill,sourceText(x.source)+'　A '+x.A+'/'+x.n+'，B '+x.B+'/'+x.n+'。提升 '+x.better+'，退步 '+x.worse+'，持平 '+x.tied+'。',tag(!x.intact?'原件变化':x.current?'已登记':'需重测',x.intact&&x.current?'teal':'warn'))).join('')
+  $('main').insertAdjacentHTML('beforeend',box('后续对照记录',blocks||empty('还没有其他批次。此处只展示摘要。')))
+ }
+ count()
+}
+function go(k){
+ if($('dialog').open)$('dialog').close()
+ tab=sections[k]?k:'all';page=0;Q=agent=group=kind=''
+ if(k==='wb')agent='WorkBuddy';else if(k!==tab)kind=k
+ render();window.scrollTo(0,0);document.querySelector('.nav button.active').scrollIntoView({block:'nearest',inline:'nearest'})
+}
+document.addEventListener('click',event=>{
+ const b=event.target.closest('[data-act]');if(!b)return
+ const v=b.dataset.val
+ switch(b.dataset.act){
+ case 'go':go(v);break
+ case 'reset':go('all');break
+ case 'eval':ct=v;go('check');break
+ case 'stage':stage=v;render();break
+ case 'detail':detail(v);break
+ case 'candidate':candidate(v);break
+ case 'close':$('dialog').close();break
+ case 'prev':case 'next':page+=b.dataset.act==='prev'?-1:1;table();window.scrollTo(0,0);break
+ case 'save':{
+ const reason=$('reason').value.trim().replace(/\s+/g,' ')
+ if(!reason||/https?:\/\/|@|[a-z]:[\\/]|[a-z]{3,}\s*[:=]\s*\S{8,}/i.test(reason)){$('notice').textContent='请填写不含路径、链接或敏感字段的简短理由。';break}
+ drafts[v]={id:v,sha:idx.get(v).sha,decision:$('decision').value,reason};persist();$('notice').textContent=storeOK?'已存为本地草稿。请在复核单中导出。':'仅存于本次页面，请立即导出。';break}
+ case 'drafts':draftPanel();break
+ case 'remove':delete drafts[v];persist();draftPanel();break
+ case 'out':download('SkillLab-review.json',{schema:'skill-lab/review-1',items:Object.values(drafts)});break
+ case 'export':download('SkillLab-filtered.json',matchRows(data.items,Q,agent,group,kind).map(({id,name,group,state,sha,version,signals})=>({id,name,group,state,sha,version,signals})));break
+ }
+})
+$('dialog').addEventListener('close',()=>{if(tab==='queue'||tab==='all')render()})
+document.addEventListener('input',ev=>{if(ev.target.id==='query'){Q=ev.target.value;page=0;table()}})
+document.addEventListener('change',ev=>{if(!['ag','cat','kind'].includes(ev.target.id))return;agent=$('ag').value;group=$('cat').value;kind=$('kind').value;page=0;table()})
+if(N.visible>data.items.length||idx.size!==data.items.length+data.queue.length||(data.selection&&data.selection.hit>data.selection.n))throw new Error('台账计数异常')
+$('demo').hidden=!data.demo
+$('local').textContent=(data.demo?'模拟数据 · ':'')+'盘点时间 '+date(data.date);$('fdate').textContent='会话清单 '+date(data.host)+(data.key?'　·　'+data.key.slice(0,10):'')
+render()
+</script>
+</body></html>

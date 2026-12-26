@@ -1,0 +1,32 @@
+[
+  [
+    "Skillshare",
+    "https://github.com/runkids/skillshare",
+    "借鉴多宿主清单、审查与差异预览。保留每端版本，不做自动同步或覆盖。"
+  ],
+  [
+    "Vercel Skills",
+    "https://github.com/vercel-labs/skills",
+    "借鉴锁文件与版本固定。按条目生成 SHA-256，保留自建和适配版来源。"
+  ],
+  [
+    "OpenAI · 技能评测",
+    "https://developers.openai.com/blog/eval-skills/",
+    "把输入、执行证据和产物检查分开。可见、选技、执行成功和质量增益分别报告。"
+  ],
+  [
+    "Agent Skills · 描述评测",
+    "https://agentskills.io/skill-creation/optimizing-descriptions",
+    "题库同时包含应该选、容易混淆和不应选的请求。保留拒选选项。"
+  ],
+  [
+    "Agent Skills · 产物对照",
+    "https://agentskills.io/skill-creation/evaluating-skills",
+    "同题做启用与未启用两组，原始输出和复核理由并存。"
+  ],
+  [
+    "SkillsBench",
+    "https://www.skillsbench.ai/",
+    "借鉴可重复任务与客观验收。环境或版本变化时先重测，不沿用旧分。"
+  ]
+]

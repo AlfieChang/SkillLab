@@ -1,0 +1,32 @@
+{
+  "id": "format-example-v1",
+  "skill": "sample-format",
+  "title": "示例 · 日期转换与缺失值",
+  "instruction": "将日期写成 YYYY-MM-DD，只输出新值。输入为“未知”时保留原值。",
+  "cases": [
+    {
+      "id": "day",
+      "prompt": "2026年6月3日",
+      "must": [
+        [
+          "2026-06-03"
+        ]
+      ],
+      "avoid": [
+        "2026/"
+      ]
+    },
+    {
+      "id": "missing",
+      "prompt": "未知",
+      "must": [
+        [
+          "未知"
+        ]
+      ],
+      "avoid": [
+        "2026-"
+      ]
+    }
+  ]
+}

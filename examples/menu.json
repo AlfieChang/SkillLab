@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Q1",
+    "prompt": "两份清单有哪些不同？",
+    "want": [
+      "sample-compare"
+    ]
+  },
+  {
+    "id": "Q2",
+    "prompt": "计算四加五。",
+    "want": [
+      "-"
+    ]
+  },
+  {
+    "id": "Q3",
+    "prompt": "请把三组日期改成统一格式。",
+    "want": [
+      "sample-format"
+    ]
+  }
+]
