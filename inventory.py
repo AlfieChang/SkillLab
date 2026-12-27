@@ -11,6 +11,37 @@ def digest(o):
 def linked(p):
     s=p.lstat()
     return stat.S_ISLNK(s.st_mode) or bool(getattr(s,'st_file_attributes',0)&0x400)
+def plain_file(p):
+    try:return not linked(p) and p.is_file()
+    except FileNotFoundError:return False
+
+def explicit_policy(path):
+    # Read only the supported block mapping. Never execute YAML or follow a link.
+    agents=path/'agents'
+    config=agents/'openai.yaml'
+    try:
+        if linked(agents) or not agents.is_dir() or not plain_file(config):return False
+        with config.open('rb') as fp:raw=fp.read(65537)
+        if len(raw)>65536:return False
+        lines=raw.decode('utf-8-sig').splitlines()
+    except (OSError,UnicodeError):return False
+    policy=False
+    depth=None
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith('#'):continue
+        if not line[0].isspace():
+            policy=bool(re.fullmatch(r'policy *: *(?:#.*)?',line))
+            depth=None
+        elif policy:
+            indent=len(line)-len(line.lstrip(' '))
+            if depth is None:depth=indent
+            if indent==depth and re.fullmatch(r' +allow_implicit_invocation *: +(?:false|False|FALSE)(?: +#.*)? *',line):
+                return True
+    return False
+
+def explicit_only(path,metadata):
+    return (metadata.get('disable-model-invocation','').lower()=='true'
+            or bool(path and explicit_policy(path)))
 def clean(s):
     s=' '.join(str(s or '').split())
     if re.search(r'(?i)[A-Z]:[\\/]|[/\\](users|home|mnt|private)[/\\]|\\\\|(?:api.?key|passw(?:or)?d|secret|cookie|token)\s*[:=]|sk-[\w-]{12,}|@[\w.-]+\.[a-z]{2,}|https?://\S+\?',s): return '含本地或敏感字段，已隐藏'
@@ -61,7 +92,7 @@ def files(path,issues,exclusions):
             if stat.S_ISLNK(info.st_mode) or getattr(info,'st_file_attributes',0)&0x400:exclusions['链接']+=1;continue
             if p.name.startswith('.') or p.name.lower() in OMIT or SENSITIVE.search(p.name):exclusions['隐藏、缓存或敏感项']+=1;continue
             if stat.S_ISDIR(info.st_mode):
-                if (p/'SKILL.md').is_file() and p.name!='references':exclusions['嵌套技能']+=1;continue
+                if plain_file(p/'SKILL.md') and p.name!='references':exclusions['嵌套技能']+=1;continue
                 yield from files(p,issues,exclusions)
             elif stat.S_ISREG(info.st_mode) and (p.suffix.lower() in TXT or p.name in {'LICENSE','NOTICE'}):
                 if info.st_size>4*1024*1024:exclusions['大文件']+=1;continue
@@ -85,27 +116,47 @@ def fingerprint(path):
     return dict(sha=digest(hashes) if hashes and not issues else '',count=len(hashes),size=size,
                 signals={k:sorted(v) for k,v in marks.items()},warnings=sorted(issues),exclusions=dict(excluded))
 def unsafe_chain(p):
-    return any(a.exists() and linked(a) for a in (p,*p.parents))
+    for part in (*reversed(p.parents),p):
+        try:
+            if linked(part):return True
+        except FileNotFoundError:break
+    return False
 
 def directories(d):
-    if not d.is_dir() or unsafe_chain(d):return []
-    return sorted((x for x in d.iterdir() if x.is_dir() and not linked(x)),key=lambda p:p.name)
+    if unsafe_chain(d) or not d.is_dir():return []
+    return sorted((x for x in d.iterdir() if not linked(x) and x.is_dir()),key=lambda p:p.name)
 def entries(path):
     for sub in directories(path):
         f=sub/'SKILL.md'
-        if f.is_file() and not linked(f):yield sub
-def children(path):
+        if plain_file(f):yield sub
+SAMPLES={'example','examples','sample','samples','test','tests','fixture','fixtures'}
+def children(path,skip=()):
     # Plugin caches may include nested skills, but never index an arbitrary repository.
     for d in directories(path):
-        if d.name.startswith('.') or d.name in OMIT:continue
+        if d.name.startswith('.') or d.name.lower() in OMIT:continue
         f=d/'SKILL.md'
-        if f.is_file() and not linked(f):yield d
-        yield from children(d)
+        if plain_file(f):yield d
+        if d.name.lower() not in skip:yield from children(d,skip)
+def nested_entries(parent,pending):
+    # Only search deeper for a host name that has no top-level entry.
+    if pending:
+        paths=children(parent,SAMPLES)
+    else:
+        paths=(p for base in (parent,parent/'skills',parent/'aliases') for p in entries(base))
+    for p in paths:
+        if p.name.startswith('.') or p.name.lower() in OMIT:continue
+        if p.parent==parent and p.name.lower() in SAMPLES:continue
+        m=front(p)
+        name=m.get('name','')
+        if not name:continue
+        direct=p.parent==parent or (p.parent.parent==parent and p.parent.name in {'skills','aliases'})
+        if name.casefold() in pending or (direct and explicit_only(p,m)):
+            yield p,m
 def cache_rows(home,agent):
     for market in directories(home/agent/'plugins/cache'):
         for provider in directories(market):
             for version in directories(provider):
-                if (version/'SKILL.md').is_file() and not linked(version/'SKILL.md'):yield provider.name,version.name,version
+                if plain_file(version/'SKILL.md'):yield provider.name,version.name,version
                 for d in children(version):yield provider.name,version.name,d
 def front(p):
     f=p/'SKILL.md'
@@ -118,11 +169,10 @@ def inspect(home,host,extra=None):
     wb=home/'.workbuddy/skills';cache=Counter()
     roots=[('用户',home/'.codex/skills','Codex'),('共享目录',home/'.agents/skills','Codex'),('内置',home/'.codex/skills/.system','Codex'),('个人目录',wb,'WorkBuddy')]
     # A folder with its own SKILL.md is one entry, its references are not independent installations.
-    if wb.is_dir() and not linked(wb):
-        for sub in directories(wb):
-            if not (sub/'SKILL.md').exists():roots.append(('技能组',sub,'WorkBuddy'))
+    for sub in directories(wb):
+        if not plain_file(sub/'SKILL.md'):roots.append(('技能组',sub,'WorkBuddy'))
     for key,folder in (extra or {}).items():roots.append((key,Path(folder),'Codex'))
-    def add(p,ag,scope,m,plugin='',ver='',override=None):
+    def add(p,ag,scope,m,plugin='',ver='',override=None,entry_id=None):
         name=clean(m.get('name') or (p.name if p else override))
         alias=(plugin+':' if plugin else '')+name
         if ag=='Codex' and alias not in visible:
@@ -132,40 +182,49 @@ def inspect(home,host,extra=None):
         if shown:seen.add(alias)
         # ID is independent of content and dates. Different folders must never collapse.
         origin=(scope+'/'+(plugin+('/'+name if plugin else '') if plugin else (p.parent.name+'/' if scope=='技能组' else '')+(p.name if p else alias)))
-        k=ag+'/'+origin
+        k=entry_id or ag+'/'+origin
         row=dict(id=k,name=alias,agent=ag,scope=scope,state=('可见' if shown else '仅在盘'),version=clean(m.get('version') or ver),
-                 summary=clean(m.get('description_zh') or m.get('description')),auto=m.get('disable-model-invocation','').lower()=='true',
+                 summary=clean(m.get('description_zh') or m.get('description')),auto=explicit_only(p,m),
                  license=clean(m.get('license')),sha='',signals={},count=0,size=0,exclusions={},warnings=[])
         if p:
             row.update(fingerprint(p))
             if not m.get('name') or not m.get('description'):row['warnings'].append('名称或描述待核')
         else:row['warnings'].append('仅有会话元数据，未关联唯一文件')
         registry.append(row)
+    parents=[]
+    host_names={n.casefold() for n in visible}
     for scope,d,ag in roots:
-        if not d.is_dir() or unsafe_chain(d):
-            if d.exists():notices.append(ag+' / '+scope+' 非普通目录')
-            continue
         try:
+            if unsafe_chain(d) or (d.exists() and not d.is_dir()):
+                notices.append(ag+' / '+scope+' 非普通目录')
+                continue
             for p in entries(d):
                 if p.name=='.system':continue
                 add(p,ag,scope,front(p))
+                if ag=='Codex' and scope in {'用户','共享目录'}:parents.append((scope,d,p))
         except OSError:notices.append(ag+' / '+scope+' 读取不完整')
+    pending={n.casefold() for n in visible-seen}
+    nested=[]
+    for scope,d,parent in parents:
+        try:
+            for child,m in nested_entries(parent,pending):nested.append((scope,d,child,m))
+        except OSError:notices.append('Codex / '+scope+' 嵌套入口读取不完整')
+    # Preserve unique legacy IDs. Disambiguate equal folder names across parents and roots.
+    leaves=Counter(child.name for _,_,child,_ in nested)
+    for scope,d,child,m in nested:
+        entry_id=None
+        if leaves[child.name]>1:
+            entry_id='Codex/嵌套入口/'+scope+'/'+child.relative_to(d).as_posix()
+        add(child,'Codex','嵌套入口',m,entry_id=entry_id)
     candidates=defaultdict(list)
     try:
         for plug,version,p in cache_rows(home,'.codex'):
             meta1=front(p);n=plug+':'+(meta1.get('name') or p.name)
-            if n.casefold() in {v.casefold() for v in visible}:candidates[n.casefold()].append((plug,version,p,meta1))
+            if n.casefold() in host_names:candidates[n.casefold()].append((plug,version,p,meta1))
             else:cache['Codex']+=1
     except OSError:notices.append('Codex 插件缓存读取不完整')
     try:cache['WorkBuddy']=sum(1 for _ in cache_rows(home,'.workbuddy'))
     except OSError:notices.append('WorkBuddy 插件缓存读取不完整')
-    if visible-seen:
-        for top in (home/'.codex/skills',home/'.agents/skills'):
-            if not top.is_dir() or linked(top):continue
-            for folder in entries(top):
-                for child in children(folder):
-                    m=front(child)
-                    if m.get('name') in visible-seen:add(child,'Codex','嵌套入口',m)
     for n in sorted(visible-seen):
         choices=candidates.get(n.casefold(),[])
         if len(choices)==1:

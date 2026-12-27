@@ -1,4 +1,4 @@
-import tempfile,json,unittest,sys
+import tempfile,json,unittest,sys,shutil,subprocess
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -63,6 +63,87 @@ class Flows(unittest.TestCase):
   self.assertEqual(len(items),3)
   self.assertEqual(sum(i['state']=='可见' for i in items),2)
   self.assertEqual(len(policy.cross(items)),1)
+ def skill(self,folder,name,policy=None,header=''):
+  p=self.base/folder
+  p.mkdir(parents=True)
+  (p/'SKILL.md').write_text('---\nname: '+name+'\ndescription: synthetic\n'+header+'---\n',encoding='utf8')
+  if policy is not None:
+   (p/'agents').mkdir()
+   (p/'agents/openai.yaml').write_text(policy,encoding='utf-8-sig')
+  return p
+ def test_explicit_policy_is_scoped(self):
+  skill=self.skill('.codex/skills/root','root','')
+  config=skill/'agents/openai.yaml'
+  for policy,expected in [
+   ('interface:\n  display_name: demo\npolicy:\n  # comment\n  allow_implicit_invocation: false # manual',True),
+   ('policy:\n  allow_implicit_invocation: true',False),
+   ('policy:\n  allow_implicit_invocation: "false"',False),
+   ('policy:\n  other:\n    allow_implicit_invocation: false',False),
+   ('policy:\n  # allow_implicit_invocation: false\nother:\n  allow_implicit_invocation: false',False),
+   ('description: |\n  policy:\n    allow_implicit_invocation: false',False),
+   ('allow_implicit_invocation: false',False)]:
+   with self.subTest(policy=policy):
+    config.write_text(policy,encoding='utf-8-sig')
+    rows,_=inventory.inspect(self.base,dict(names=['root']))
+    self.assertIs(rows[0]['auto'],expected)
+    self.assertEqual(rows[0]['state'],'可见')
+ def test_nested_aliases_without_host(self):
+  config='policy:\n  allow_implicit_invocation: false\n'
+  self.skill('.codex/skills/main','main')
+  alias=self.skill('.codex/skills/main/skills/legacy','legacy',config)
+  self.skill('.codex/skills/main/docs/other','other',config)
+  self.skill('.codex/skills/main/examples/fake','fake',config)
+  self.skill('.codex/skills/main/examples/copied','legacy',config)
+  self.skill('.codex/skills/main/tests/duplicate','main')
+  self.skill('.codex/skills/main/ordinary','ordinary')
+  self.skill('.agents/skills/shared','shared')
+  self.skill('.agents/skills/shared/manual','manual',header='disable-model-invocation: true\n')
+  for names in [[],['main'],['main','LEGACY']]:
+   with self.subTest(names=names):
+    rows,_=inventory.inspect(self.base,dict(names=names))
+    self.assertEqual(len(rows),4)
+    self.assertEqual(sum(r['state']=='可见' for r in rows),len(names))
+    self.assertEqual({r['name'].lower() for r in rows if r['auto']},{'manual','legacy'})
+    entry=next(r for r in rows if r['name'].lower()=='legacy')
+    self.assertEqual(entry['id'],'Codex/嵌套入口/legacy')
+    self.assertEqual(entry['sha'],inventory.fingerprint(alias)['sha'])
+    self.assertEqual(len(entry['sha']),64)
+ def test_same_folder_name_in_different_roots(self):
+  for root in ['.codex','.agents']:
+   self.skill(root+'/skills/main',root[1:])
+   self.skill(root+'/skills/main/old','legacy',header='disable-model-invocation: true\n')
+  rows,_=inventory.inspect(self.base,dict(names=['legacy']))
+  self.assertEqual(len({r['id'] for r in rows}),4)
+  self.assertEqual([r['state'] for r in rows if r['name']=='legacy'],['同名待核']*2)
+ def test_policy_and_nested_links(self):
+  # Simulate the link guard even on hosts that cannot create symlinks.
+  config='policy:\n  allow_implicit_invocation: false'
+  root=self.skill('.codex/skills/main','main',config)
+  alias=self.skill('.codex/skills/main/old','old',config)
+  linked=inventory.linked
+  for link in [root/'agents',root/'agents/openai.yaml']:
+   with patch.object(inventory,'linked',side_effect=lambda p:p in {link,alias} or linked(p)):
+    rows,_=inventory.inspect(self.base,dict(names=[]))
+    self.assertEqual([(r['name'],r['auto']) for r in rows],[('main',False)])
+ @unittest.skipUnless(shutil.which('node'),'optional Node.js runtime unavailable')
+ def test_dashboard_search(self):
+  page=(lab.D/'dashboard.html').read_text(encoding='utf8')
+  engine=page.split('/* ==== ENGINE START ==== */')[1].split('/* ==== ENGINE END ==== */')[0]
+  script=engine+"""
+const assert=require('node:assert/strict')
+const rows=[{name:'a',avoid:'demo'},{name:'b',repo:'owner/demo'},{name:'c',signals:{demo:['代码']}},
+ {name:'demo-extra'},{name:'DEMO',agent:'Codex',auto:true},{name:'demo',agent:'WorkBuddy'}]
+ .map(r=>({signals:{},...r}))
+const found=matchRows(rows,' dEmO ')
+assert.deepEqual(found.map(r=>r.name),['DEMO','demo','demo-extra','a','b','c'])
+assert.deepEqual(found.slice(3).map(r=>r.match),['仅匹配边界','仅匹配仓库','仅匹配权限'])
+assert.deepEqual(matchRows(rows,'demo','Codex','','explicit').map(r=>r.name),['DEMO'])
+assert.deepEqual(matchRows(rows,'','WorkBuddy','','explicit'),[])
+assert.deepEqual(matchRows(rows,''),rows)
+assert(!rows.some(r=>'match' in r))
+"""
+  subprocess.run(['node','-'],input=script,encoding='utf8',check=True,timeout=10,
+                 creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
  def test_host_validation(self):
   for names in [[],['x','x'],['bad\nname'],['d:/file']]:
    with self.assertRaises(ValueError):lab.validate_host(dict(names=names,source='Codex skills.list',observed=lab.now()))
