@@ -46,6 +46,19 @@ Windows 使用 `python` 或 `py -3`，macOS 和 Linux 可用 `python3`。核心�
 
 也可通过 `python -B -X utf8 lab.py scan --host local/new-host.json` 导入。采集时间与扫描时间分别记录。后续扫描会沿用最后一次导入的清单，无法替客户端完成自动发现。
 
+### 搜索与显式调用
+
+在「技能台账」搜索 `sample-format` 时，完整同名排在最前面，其次是名称中含有该词的入口。只在使用边界、仓库、权限等字段提及它的条目仍会保留，旁边会显示匹配原因。搜索忽略大小写，导出摘要遵循当前筛选范围和顺序。
+
+选择「仅显式调用」可查看声明需点名调用的入口。扫描识别 `SKILL.md` 中的 `disable-model-invocation: true`，也识别大小不超过 64 KiB 的 UTF-8 `agents/openai.yaml` 中下列缩进写法。只读取普通文件中的直接子键，不解析完整 YAML。此标记说明配置声明，实际能否使用仍需核对宿主。
+
+```yaml
+policy:
+  allow_implicit_invocation: false
+```
+
+在 Codex 用户或共享技能目录中，主技能下有独立名称且声明仅显式调用的别名（例如 `main/old/SKILL.md` 或 `main/skills/old/SKILL.md`）即使未列入会话清单，也会保留「仅在盘」记录和文件指纹。未列出的普通子目录和示例不单独登记。多个嵌套入口的目录同名时，编号会加上所在目录以区分来源，原先按旧编号填写的规则或复核意见需重新核对。
+
 ### 本地扩展
 
 | 本地文件 | 用途 |
@@ -99,7 +112,7 @@ python -B -X utf8 -m unittest discover -s tests -v
 python -B -X utf8 tools/check_repo.py --head
 ```
 
-第二条在 Git 克隆里检查提交树。源码包不带 Git 元数据时只运行第一条。了解 [协作流程](docs/agent-workflow.md)、[贡献说明](CONTRIBUTING.md)、[版本记录](CHANGELOG.md)。社区参考在 [sources.json](sources.json)，包括 Skillshare、Vercel Skills、Agent Skills 评测和 SkillsBench。
+第一条中的页面搜索测试在有 Node.js 时运行，缺少时会标记跳过。第二条在 Git 克隆里检查提交树。源码包不带 Git 元数据时只运行第一条。了解 [协作流程](docs/agent-workflow.md)、[贡献说明](CONTRIBUTING.md)、[版本记录](CHANGELOG.md)。社区参考在 [sources.json](sources.json)，包括 Skillshare、Vercel Skills、Agent Skills 评测和 SkillsBench。
 
 本项目没有捆绑第三方技能、真实工作区和个人运行记录。仓库尚未指定开源许可证，公开可读不代表已授予重用或再分发许可。
 

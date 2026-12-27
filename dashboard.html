@@ -25,7 +25,23 @@ dialog{border:none;background:white;border-radius:16px;color:inherit;width:min(7
 /* ==== ENGINE START ==== */
 function matchRows(items,q,agent,group,kind){
  const key=q.trim().toLowerCase()
- return items.filter(r=>(!key||[r.id,r.name,r.use,r.avoid,r.group,r.repo||'',typeof r.source==='string'?r.source:JSON.stringify(r.source||{}),...Object.keys(r.signals)].join(' ').toLowerCase().includes(key))&&(!agent||r.agent===agent)&&(!group||r.group===group)&&(!kind||(kind==='visible'&&r.state==='可见')||(kind==='disk'&&r.state==='仅在盘')||(kind==='risk'&&r.watch)||(kind==='warning'&&r.warnings.length)||(kind==='tested'&&r.test==='pass')||(kind==='untested'&&!r.test)||(kind==='changed'&&r.changed)||(kind==='twin'&&r.twin)))
+ const filtered=items.filter(r=>(!agent||r.agent===agent)&&(!group||r.group===group)&&
+  (!kind||(kind==='visible'&&r.state==='可见')||(kind==='disk'&&r.state==='仅在盘')||
+   (kind==='explicit'&&r.auto)||(kind==='risk'&&r.watch)||(kind==='warning'&&r.warnings.length)||
+   (kind==='tested'&&r.test==='pass')||(kind==='untested'&&!r.test)||(kind==='changed'&&r.changed)||(kind==='twin'&&r.twin)))
+ if(!key)return filtered
+ const exact=[],partial=[],related=[]
+ for(const r of filtered){
+  const name=r.name.toLowerCase()
+  if(name===key){exact.push({...r,match:'名称完全匹配'});continue}
+  if(name.includes(key)){partial.push({...r,match:'名称包含关键词'});continue}
+  const fields=[['用途',r.use],['边界',r.avoid],['边界',r.note],['仓库',r.repo],
+   ['权限',Object.keys(r.signals).join(' ')],['分类',r.group],['位置',r.id],
+   ['来源',typeof r.source==='string'?r.source:JSON.stringify(r.source||{})]]
+  const hits=[...new Set(fields.filter(([,value])=>value&&value.toLowerCase().includes(key)).map(([label])=>label))]
+  if(hits.length)related.push({...r,match:(hits.length===1?'仅匹配':'匹配')+hits.join('、')})
+ }
+ return exact.concat(partial,related)
 }
 function tally(data){
  const a=data.items
@@ -93,17 +109,17 @@ function select(id,choices,val,label){return '<select id="'+id+'" aria-label="'+
 function mark(id){return drafts[id]?tag('草稿 · '+drafts[id].decision,'blue'):data.reviews[id]?tag(data.reviews[id].decision,'teal'):''}
 function catalog(){
  const groups=[...new Set(data.items.map(r=>r.group))].sort()
- return lead('技能台账','按名称、用途、来源或权限线索搜索。点开条目可查使用条件和版本指纹。')+
+ return lead('技能台账','完整名称优先，关联条目会标明匹配原因。点开条目可查使用条件和版本指纹。')+
  '<div class="panel"><div class="tools"><input type="search" aria-label="搜索技能" placeholder="搜索技能、用途或仓库" id="query" value="'+e(Q)+'">'+
  select('ag',[['','全部宿主'],['Codex','Codex'],['WorkBuddy','WorkBuddy']],agent,'宿主')+select('cat',[['','全部用途'],...groups.map(g=>[g,g])],group,'用途')+
- select('kind',[['','全部记录'],['visible','会话可见'],['disk','仅在盘'],['risk','重点权限线索'],['warning','目录待核'],['twin','同名差异'],['tested','小样已通过'],['untested','无脚本小样'],['changed','版本有变化']],kind,'筛选')+act('reset','重置','','btn')+'</div><div id="table"></div></div>'
+ select('kind',[['','全部记录'],['visible','会话可见'],['disk','仅在盘'],['explicit','仅显式调用'],['risk','重点权限线索'],['warning','目录待核'],['twin','同名差异'],['tested','小样已通过'],['untested','无脚本小样'],['changed','版本有变化']],kind,'筛选')+act('reset','重置','','btn')+'</div><div id="table"></div></div>'
 }
 function table(){
  const filtered=matchRows(data.items,Q,agent,group,kind),len=filtered.length,limit=12,pg=Math.max(1,Math.ceil(len/limit))
  page=Math.min(Math.max(0,page),pg-1)
  $('table').innerHTML='<div class="row head"><small>匹配 '+len+' / '+data.items.length+' 条</small>'+act('export','导出筛选摘要')+'</div>'+
  '<div class="tl list"><div class="trow labels"><div>名称 / 所在位置</div><div>何时使用</div><div>证据</div><div>状态</div></div>'+
- filtered.slice(page*limit,(page+1)*limit).map(r=>'<button class="trow" data-act="detail" data-val="'+e(r.id)+'"><div><b>'+e(r.name)+'</b><small>'+label(r)+'</small></div><div class="fine"><span class="clip">'+e(r.use)+'</span>'+mark(r.id)+'</div><div>'+tag(r.group)+status(r.test)+(r.twin?tag('两端不同','warn'):'')+(r.watch?tag('查权限','warn'):'')+'</div><div>'+tag(r.state,r.state==='可见'?'teal':'')+(r.warnings.length?tag('待核','rose'):'')+'<small class="mono">'+e(r.sha.slice(0,9))+'</small></div></button>').join('')+
+ filtered.slice(page*limit,(page+1)*limit).map(r=>'<button class="trow" data-act="detail" data-val="'+e(r.id)+'"><div><b>'+e(r.name)+'</b><small>'+label(r)+'</small></div><div class="fine"><span class="clip">'+e(r.use)+'</span>'+(r.match?tag(r.match,'blue'):'')+mark(r.id)+'</div><div>'+tag(r.group)+status(r.test)+(r.auto?tag('仅显式调用','warn'):'')+(r.twin?tag('两端不同','warn'):'')+(r.watch?tag('查权限','warn'):'')+'</div><div>'+tag(r.state,r.state==='可见'?'teal':'')+(r.warnings.length?tag('待核','rose'):'')+'<small class="mono">'+e(r.sha.slice(0,9))+'</small></div></button>').join('')+
  (len?'':'<div class="empty">'+(data.items.length?'没有匹配项，试试清空筛选条件。':'尚未盘点技能目录。')+'</div>')+'</div><div class="row pager"><small>第 '+(page+1)+' / '+pg+' 页</small><div class="inline"><button class="btn" data-act="prev" '+(!page?'disabled':'')+'>上一页</button><button class="btn" data-act="next" '+(page+1===pg?'disabled':'')+'>下一页</button></div></div>'
 }
 function detail(id){
